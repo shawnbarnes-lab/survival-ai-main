@@ -1,0 +1,50 @@
+# Large data files (downloaded via first_run.py)
+data/
+models/
+
+# Node
+app/node_modules/
+app/dist/
+app/backend_dist/
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.spec
+
+# Ollama bundle
+app/ollama_bundle/
+
+# Build output
+*.exe
+*.AppImage
+*.deb
+*.dmg
+build/
+dist/
+out/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Env / secrets
+.env
+*.env
+*.pem
+*.key
+
+# Dev notes
+*.todo
+NOTES.md

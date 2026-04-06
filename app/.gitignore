@@ -1,0 +1,41 @@
+node_modules/
+dist/
+build/
+backend_dist/
+
+# Large data files — distributed separately
+*.faiss
+*.pkl
+*.bin
+*.pt
+*.pth
+wiki_json/
+wiki_json_nodeA/
+
+# Model cache
+.cache/
+huggingface/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+*.spec.bak
+
+# Signing
+*.pfx
+*.p12
+*.key
+*.cer
+.env
+sign.js
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Electron builder cache
+.electron-builder-cache/

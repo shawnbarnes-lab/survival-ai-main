@@ -1,0 +1,70 @@
+{
+  "name": "survivalai-pc",
+  "version": "1.0.0",
+  "description": "SurvivalAI PC Edition — offline Wikipedia AI, free for everyone",
+  "main": "main.js",
+  "author": "SurvivalAI Project",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder --win --x64",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.survivalai.pc",
+    "productName": "SurvivalAI",
+    "copyright": "Free for everyone. SurvivalAI Project.",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "scripts/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend_dist/",
+        "to": "backend/",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "ollama_bundle/ollama.exe",
+        "to": "backend/ollama/ollama.exe"
+      },
+      {
+        "from": "ollama_bundle/models/",
+        "to": "backend/ollama_models/",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "assets/icon.ico",
+      "signingHashAlgorithms": ["sha256"],
+      "sign": "./sign.js"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SurvivalAI",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "license": "assets/LICENSE.txt",
+      "include": "installer.nsh"
+    }
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  }
+}

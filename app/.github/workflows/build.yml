@@ -1,0 +1,117 @@
+name: Build & Release SurvivalAI
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write   # Required for Azure OIDC signing
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          python-version: '3.10'
+          environment-file: backend/environment.yml
+          activate-environment: rag
+          auto-activate-base: false
+
+      - name: Install Python build tools
+        shell: bash -el {0}
+        run: |
+          conda activate rag
+          pip install pyinstaller --quiet
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Freeze Python backend
+        shell: bash -el {0}
+        run: |
+          conda activate rag
+          pyinstaller \
+            --onefile --console \
+            --name service \
+            --distpath backend_dist \
+            --workpath build/pyinstaller \
+            --specpath build \
+            --hidden-import flask \
+            --hidden-import flask_cors \
+            --hidden-import faiss \
+            --hidden-import sentence_transformers \
+            --hidden-import sentence_transformers.cross_encoder \
+            --hidden-import transformers \
+            --hidden-import sklearn \
+            --hidden-import pdfplumber \
+            --hidden-import docx \
+            --exclude-module matplotlib \
+            --exclude-module notebook \
+            backend/service.py
+
+      - name: Build Electron installer
+        run: npm run dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id:       ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id:       ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist\SurvivalAI-Setup-*.exe | Select-Object -First 1
+          Write-Host "Signing: $($installer.FullName)"
+
+          az trustedsigning sign `
+            --endpoint "${{ secrets.AZURE_ENDPOINT }}" `
+            --account "${{ secrets.AZURE_ACCOUNT }}" `
+            --certificate-profile "${{ secrets.AZURE_CERT_PROFILE }}" `
+            --files "$($installer.FullName)" `
+            --file-digest SHA256 `
+            --timestamp-rfc3161 http://timestamp.acs.microsoft.com `
+            --timestamp-digest SHA256
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SurvivalAI-Setup-*.exe
+          body: |
+            ## SurvivalAI PC Edition ${{ github.ref_name }}
+
+            Free offline AI powered by the full English Wikipedia.
+            Runs entirely on your computer — no internet required after setup.
+
+            ### System Requirements
+            - Windows 10/11 64-bit
+            - 64 GB RAM
+            - 8 GB VRAM (NVIDIA GPU)
+            - 8+ CPU cores
+            - ~20 GB free disk space
+
+            ### Installation
+            1. Download and run the installer
+            2. On first launch, SurvivalAI will download the knowledge base (~17 GB)
+            3. This takes 10-30 minutes depending on connection speed
+
+            ---
+            Free forever. No accounts. No tracking. Knowledge for everyone.
+          draft: false
+          prerelease: false
