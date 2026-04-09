@@ -30,6 +30,12 @@ const clearDocsBtn   = $('clear-docs-btn');
 const backendDot     = $('backend-dot');
 const sidebarStatus  = $('sidebar-status');
 
+// ── Setup overlay refs ───────────────────────────────────────────────────────
+const setupOverlay    = $('setup-overlay');
+const setupMessage    = $('setup-message');
+const setupProgressBar = $('setup-progress-bar');
+const setupDetail     = $('setup-detail');
+
 // ── Init ──────────────────────────────────────────────────────────────────────
 (async () => {
   BACKEND_URL = await window.survivalai.getBackendUrl();
@@ -40,8 +46,32 @@ const sidebarStatus  = $('sidebar-status');
   $('backend-url-val').textContent = BACKEND_URL;
   $('data-dir-val').textContent = dataDir;
 
+  // First-run setup events
+  const dataReady = await window.survivalai.checkDataReady();
+  if (!dataReady && setupOverlay) {
+    setupOverlay.style.display = 'flex';
+  }
+
+  window.survivalai.onSetupStatus((msg) => {
+    if (setupOverlay) setupOverlay.style.display = 'flex';
+    if (setupMessage) setupMessage.textContent = msg;
+    sidebarStatus.textContent = 'Setting up…';
+  });
+
+  window.survivalai.onSetupProgress((data) => {
+    if (setupProgressBar) setupProgressBar.style.width = data.pct + '%';
+    if (setupDetail) setupDetail.textContent = `${data.file}: ${data.dlMB} MB / ${data.totalMB} MB (${data.pct}%)`;
+  });
+
+  window.survivalai.onSetupError((msg) => {
+    if (setupMessage) setupMessage.textContent = msg;
+    if (setupMessage) setupMessage.style.color = '#ef5350';
+    if (setupProgressBar) setupProgressBar.style.background = '#ef5350';
+  });
+
   window.survivalai.onBackendReady(() => {
     backendReady = true;
+    if (setupOverlay) setupOverlay.style.display = 'none';
     setDot('ok');
     sidebarStatus.textContent = 'Ready';
     pollHealth();

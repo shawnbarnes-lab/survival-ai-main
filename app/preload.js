@@ -13,4 +13,10 @@ contextBridge.exposeInMainWorld('survivalai', {
 
   onBackendReady:  (cb) => ipcRenderer.on('backend-ready', cb),
   onBackendError:  (cb) => ipcRenderer.on('backend-error', (_e, msg) => cb(msg)),
+
+  // First-run setup events
+  onSetupStatus:   (cb) => ipcRenderer.on('setup-status', (_e, msg) => cb(msg)),
+  onSetupProgress: (cb) => ipcRenderer.on('setup-progress', (_e, data) => cb(data)),
+  onSetupError:    (cb) => ipcRenderer.on('setup-error', (_e, msg) => cb(msg)),
+  checkDataReady:  () => ipcRenderer.invoke('check-data-ready'),
 });

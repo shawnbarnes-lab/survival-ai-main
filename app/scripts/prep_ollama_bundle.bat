@@ -3,7 +3,7 @@ REM ── Prep Ollama bundle for SurvivalAI build ─────────�
 REM Downloads ollama.exe and copies the qwen3:8b model into ollama_bundle/
 REM so electron-builder can include them in the installer.
 REM
-REM Run AFTER: ollama pull qwen3:8b (so the model is already downloaded)
+REM Run AFTER: ollama pull gemma4 (so the model is already downloaded)
 REM Run BEFORE: build.bat
 
 setlocal
@@ -34,13 +34,13 @@ if not exist "%BUNDLE_DIR%\ollama.exe" (
 )
 
 REM ── Step 3: Copy model files ─────────────────────────────────────────────
-echo [2/2] Copying qwen3:8b model files...
+echo [2/2] Copying gemma4 model files...
 
 REM Ollama stores models in %USERPROFILE%\.ollama\models by default
 set OLLAMA_MODELS_SRC=%USERPROFILE%\.ollama\models
 if not exist "%OLLAMA_MODELS_SRC%" (
     echo ERROR: Ollama models directory not found at %OLLAMA_MODELS_SRC%
-    echo Make sure you have run: ollama pull qwen3:8b
+    echo Make sure you have run: ollama pull gemma4
     exit /b 1
 )
 
@@ -61,7 +61,7 @@ echo ╚════════════════════════
 echo.
 echo   ollama_bundle\
 echo     ollama.exe       — Ollama server
-echo     models\          — qwen3:8b model (~5.2 GB)
+echo     models\          — gemma4 model (~9.6 GB)
 echo.
 echo   Next: run build.bat to build the installer
 echo.

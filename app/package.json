@@ -36,8 +36,23 @@
         "to": "backend/ollama/ollama.exe"
       },
       {
-        "from": "ollama_bundle/models/",
-        "to": "backend/ollama_models/",
+        "from": "ollama_bundle/lib/",
+        "to": "backend/ollama/lib/",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "tesseract_bundle/",
+        "to": "backend/tesseract/",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "poppler_bundle/",
+        "to": "backend/poppler/",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "piper_bundle/",
+        "to": "backend/piper/",
         "filter": ["**/*"]
       }
     ],
@@ -46,8 +61,8 @@
         { "target": "nsis", "arch": ["x64"] }
       ],
       "icon": "assets/icon.ico",
-      "signingHashAlgorithms": ["sha256"],
-      "sign": "./sign.js"
+      "signAndEditExecutable": false,
+      "forceCodeSigning": false
     },
     "nsis": {
       "oneClick": false,

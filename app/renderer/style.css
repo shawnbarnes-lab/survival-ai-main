@@ -706,5 +706,25 @@ input[type="checkbox"] {
 .status-chip.warn  { color: var(--amber); }
 .status-spacer { flex: 1; }
 
+/* ── Setup overlay ──────────────────────────────────────────────────────────── */
+#setup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.setup-box {
+  text-align: center;
+  max-width: 480px;
+  padding: 3rem;
+}
+.setup-box h2 { color: var(--green-bright); margin-bottom: 0.5rem; }
+.setup-box p { color: var(--text-muted); margin-bottom: 0.5rem; }
+.setup-box .progress-bar-wrap { height: 8px; background: var(--surface2); border-radius: 4px; }
+.setup-box .progress-bar { height: 100%; background: var(--green); border-radius: 4px; transition: width 0.3s; }
+
 /* ── Utility ────────────────────────────────────────────────────────────────── */
 button { cursor: pointer; }

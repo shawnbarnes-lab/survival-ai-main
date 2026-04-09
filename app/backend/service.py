@@ -94,9 +94,24 @@ WHISPER_DEVICE  = 'cuda' if torch.cuda.is_available() else 'cpu'
 WHISPER_COMPUTE = 'float16' if WHISPER_DEVICE == 'cuda' else 'int8'
 
 # Piper TTS — CPU, zero VRAM
-PIPER_BIN       = os.environ.get('PIPER_BIN',   shutil.which('piper') or 'piper')
-PIPER_VOICE     = os.environ.get('PIPER_VOICE', str(
-                  BASE_DIR / 'piper_voices' / 'en_US-amy-medium.onnx'))
+if getattr(sys, 'frozen', False):
+    _PIPER_DEFAULT = str(BASE_DIR / 'piper' / 'piper.exe')
+    _PIPER_VOICE_DEFAULT = str(BASE_DIR / 'piper' / 'en_US-amy-medium.onnx')
+else:
+    _PIPER_DEFAULT = shutil.which('piper') or 'piper'
+    _PIPER_VOICE_DEFAULT = str(BASE_DIR / 'piper_voices' / 'en_US-amy-medium.onnx')
+PIPER_BIN       = os.environ.get('PIPER_BIN', _PIPER_DEFAULT)
+PIPER_VOICE     = os.environ.get('PIPER_VOICE', _PIPER_VOICE_DEFAULT)
+
+# OCR binaries — tesseract + poppler bundled alongside service.exe
+if getattr(sys, 'frozen', False):
+    _tesseract_dir = BASE_DIR / 'tesseract'
+    _poppler_dir = BASE_DIR / 'poppler' / 'Library' / 'bin'
+    if _tesseract_dir.exists():
+        os.environ.setdefault('TESSDATA_PREFIX', str(_tesseract_dir / 'tessdata'))
+        os.environ['PATH'] = str(_tesseract_dir) + os.pathsep + os.environ['PATH']
+    if _poppler_dir.exists():
+        os.environ['PATH'] = str(_poppler_dir) + os.pathsep + os.environ['PATH']
 
 # RAG
 RAG_CTX_CHUNKS  = int(os.environ.get('RAG_CTX_CHUNKS', '5'))

@@ -89,6 +89,11 @@ pyinstaller ^
     --hidden-import huggingface_hub ^
     --hidden-import filelock ^
     --hidden-import packaging ^
+    --hidden-import pytesseract ^
+    --hidden-import pdf2image ^
+    --hidden-import fitz ^
+    --hidden-import faster_whisper ^
+    --hidden-import ctranslate2 ^
     --exclude-module matplotlib ^
     --exclude-module notebook ^
     --exclude-module ipython ^

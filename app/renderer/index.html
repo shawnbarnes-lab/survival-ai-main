@@ -10,6 +10,19 @@
 </head>
 <body>
 
+  <!-- ── First-run setup overlay ────────────────────────────────────────── -->
+  <div id="setup-overlay" style="display:none;">
+    <div class="setup-box">
+      <div class="logo-icon" style="font-size:3rem;margin-bottom:1rem;">S</div>
+      <h2>Setting up SurvivalAI</h2>
+      <p id="setup-message">Checking for required data...</p>
+      <div class="progress-bar-wrap" style="margin:1.5rem 0;">
+        <div class="progress-bar" id="setup-progress-bar" style="width:0%"></div>
+      </div>
+      <p id="setup-detail" class="welcome-sub"></p>
+    </div>
+  </div>
+
   <!-- ── Sidebar ─────────────────────────────────────────────────────────── -->
   <nav class="sidebar">
     <div class="logo">
