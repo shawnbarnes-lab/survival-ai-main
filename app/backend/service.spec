@@ -37,6 +37,7 @@ a = Analysis(
         'fitz',
         'faster_whisper',
         'ctranslate2',
+        'requests',
     ],
     hookspath=[],
     hooksconfig={},
