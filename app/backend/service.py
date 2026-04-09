@@ -22,6 +22,14 @@ RAM allocation (16 GB total):
 import os
 import sys
 import json
+
+# Fix Unicode output on Windows (PyInstaller console uses CP1252 by default)
+if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
+    try: sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
+    try: sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
 import sqlite3
 import time
 import tempfile
@@ -216,10 +224,14 @@ def init():
     if WIKI_FAISS.exists():
         size_gb = WIKI_FAISS.stat().st_size / 1e9
         print(f'      {WIKI_FAISS.name}  ({size_gb:.1f} GB on disk)')
-        wiki_index = faiss.read_index(
-            str(WIKI_FAISS),
-            faiss.IO_FLAG_MMAP | faiss.IO_FLAG_READ_ONLY
-        )
+        # Try memory-mapped first (Linux), fall back to normal read (Windows)
+        try:
+            wiki_index = faiss.read_index(
+                str(WIKI_FAISS),
+                faiss.IO_FLAG_MMAP | faiss.IO_FLAG_READ_ONLY
+            )
+        except RuntimeError:
+            wiki_index = faiss.read_index(str(WIKI_FAISS))
         if hasattr(wiki_index, 'nprobe'):
             wiki_index.nprobe = NPROBE
         wiki_total = wiki_index.ntotal
